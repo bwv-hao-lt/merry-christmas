@@ -306,3 +306,47 @@ test('Personalization sanity: no template leftovers or hardcoded upstream URLs',
   assert.ok(cfg.letter && Array.isArray(cfg.letter.paragraphs) && cfg.letter.paragraphs.length > 0);
   assert.doesNotMatch(cfg.letter.paragraphs.join(' '), /gần chạm mốc 1\.000 ngày/i);
 });
+
+test('GitHub Pages readiness: relative asset URLs, .nojekyll, and Pages workflow', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const configSrc = fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8');
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+
+  assert.equal(Object.keys(pkg.dependencies || {}).length, 0);
+  assert.equal(Object.keys(pkg.devDependencies || {}).length, 0);
+
+  const scriptSrcs = [...html.matchAll(/<script\b[^>]*\bsrc=['"]([^'"]+)['"]/gi)].map(m => m[1]);
+  const mediaSrcs = [...html.matchAll(/<(?:img|audio|source)\b[^>]*\bsrc=['"]([^'"]+)['"]/gi)].map(m => m[1]);
+  const linkHrefs = [...html.matchAll(/<link\b[^>]*\bhref=['"]([^'"]+)['"]/gi)].map(m => m[1]);
+
+  assert.ok(scriptSrcs.length >= 3, 'Expected local script tags in index.html');
+  for (const url of [...scriptSrcs, ...mediaSrcs, ...linkHrefs]) {
+    assert.ok(
+      url.startsWith('./') || url.startsWith('data:'),
+      'GitHub Pages subpath requires relative (./) or data: URL, got: ' + url
+    );
+  }
+
+  const sandbox = { window: {} };
+  vm.runInNewContext(configSrc, sandbox);
+  const photos = (sandbox.window.CARD_CONFIG && sandbox.window.CARD_CONFIG.photos) || [];
+  for (const item of photos) {
+    if (item && typeof item.src === 'string') {
+      assert.ok(
+        !item.src.startsWith('/'),
+        'Configured photo src must be relative for GitHub Pages subpath, got: ' + item.src
+      );
+    }
+  }
+
+  assert.equal(fs.existsSync(path.join(ROOT, '.nojekyll')), true);
+
+  const workflowPath = path.join(ROOT, '.github', 'workflows', 'pages.yml');
+  assert.equal(fs.existsSync(workflowPath), true);
+  const workflow = fs.readFileSync(workflowPath, 'utf8');
+  assert.match(workflow, /branches:\s*\n\s*-\s*main/);
+  assert.match(workflow, /run:\s*npm test/);
+  assert.match(workflow, /actions\/deploy-pages@v4/);
+  assert.match(workflow, /cp index\.html config\.js robots\.txt \.nojekyll _site\//);
+  assert.doesNotMatch(workflow, /server\.js/);
+});
