@@ -32,18 +32,18 @@ window.CARD_CONFIG = {
       [0, '04.04.2024 → Noel 2026'],
       [0, 'Lại thêm một mùa lạnh nữa có em.'],
       [0, ''],
-      [0.35, 'Không có tuyết thật ngoài kia,'],
-      [1.70, 'nên anh tự dựng tạm một cây ở đây.'],
-      [3.15, ''],
-      [3.35, 'Đợi xíu nhé...'],
+      [0.15, 'Không có tuyết thật ngoài kia,'],
+      [1.40, 'nên anh tự dựng tạm một cây ở đây.'],
+      [3.50, ''],
+      [3.65, 'Đợi xíu nhé...'],
       [5.35, 'xong rồi đó.'],
-      [6.80, ''],
+      [7.00, ''],
       [7.15, 'Năm nay có lúc anh bận,'],
-      [8.30, 'có lúc cũng hơi vụng về,'],
-      [9.45, 'nhưng cảm ơn em vẫn ở cạnh anh.'],
-      [10.95, ''],
-      [11.20, 'Giáng sinh vui vẻ nhé, em.'],
-      [12.45, '— Anh, Hù ❄']
+      [8.15, 'có lúc cũng hơi vụng về,'],
+      [9.20, 'nhưng cảm ơn em vẫn ở cạnh anh.'],
+      [11.30, ''],
+      [11.45, 'Giáng sinh vui vẻ nhé, em.'],
+      [12.60, '— Anh, Hù ❄']
     ]
   },
 

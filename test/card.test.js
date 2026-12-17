@@ -16,6 +16,7 @@ const {
 } = require('../lib/love-counter.js');
 const {
   computeStoryCompletion,
+  evaluateStage,
   sliceBeatText
 } = require('../lib/story-timeline.js');
 const { createServer, resolveStaticRoute } = require('../server.js');
@@ -267,6 +268,85 @@ test('StoryTimeline: extends beyond 14.5s for late beats and long final messages
   const emojiTl = computeStoryCompletion([[1.0, 'A🎄B']], { charsPerSec: 26 });
   const twoChars = sliceBeatText(emojiTl.beats[0], 1.0 + 1 / 26, 26);
   assert.equal(twoChars, 'A🎄');
+});
+
+test('StoryTimeline mobile stanzas: shows all stanzas past 5.1s and hands off cleanly to message', () => {
+  const configSrc = fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8');
+  const sandbox = { window: {} };
+  vm.runInNewContext(configSrc, sandbox);
+  const tl = computeStoryCompletion(sandbox.window.CARD_CONFIG.story.beats, { charsPerSec: 26 });
+
+  // 4 timed stanzas: opening couplet, waiting/done, thanks, closing
+  assert.equal(tl.stanzas.length, 4);
+
+  // Regression: after "Đợi xíu nhé..." (old code faded opacity to 0 at 3.75..5.1s), mobile must still show stanza 1..3
+  const s0 = evaluateStage(tl, 2.0, true);
+  assert.equal(s0.activeStanzaIndex, 0);
+  assert.equal(s0.storyOpacity, 1);
+  assert.equal(s0.messageOpacity, 0);
+
+  const s1 = evaluateStage(tl, 5.9, true);
+  assert.equal(s1.activeStanzaIndex, 1);
+  assert.equal(s1.storyOpacity, 1);
+  assert.equal(s1.messageOpacity, 0);
+
+  const s2 = evaluateStage(tl, 9.5, true);
+  assert.equal(s2.activeStanzaIndex, 2);
+  assert.equal(s2.storyOpacity, 1);
+  assert.equal(s2.messageOpacity, 0);
+
+  const s3 = evaluateStage(tl, 13.3, true);
+  assert.equal(s3.activeStanzaIndex, 3);
+  assert.equal(s3.storyOpacity, 1);
+  assert.equal(s3.storyDone, true);
+  assert.equal(s3.messageOpacity, 0);
+  assert.equal(s3.interactive, false);
+  assert.equal(s3.finished, false);
+
+  // After final stanza fades out, story is invisible and message becomes interactive
+  const afterFade = evaluateStage(tl, tl.mobileStoryFadeEnd + 0.01, true);
+  assert.equal(afterFade.storyOpacity, 0);
+  assert.ok(afterFade.messageOpacity > 0);
+
+  const mobileEnd = evaluateStage(tl, tl.mobileTextDoneAt, true);
+  assert.equal(mobileEnd.storyOpacity, 0);
+  assert.equal(mobileEnd.messageOpacity, 1);
+  assert.equal(mobileEnd.detailsOpacity, 1);
+  assert.equal(mobileEnd.interactive, true);
+  assert.equal(mobileEnd.finished, true);
+
+  // Desktop stays full-column and finishes earlier at textDoneAt
+  const desktopEnd = evaluateStage(tl, tl.textDoneAt, false);
+  assert.equal(desktopEnd.activeStanzaIndex, null);
+  assert.equal(desktopEnd.storyOpacity, 1);
+  assert.equal(desktopEnd.interactive, true);
+  assert.equal(desktopEnd.finished, true);
+
+  // Adversarial: empty / blank-only beats still reveal message on mobile
+  const blankTl = computeStoryCompletion([[0, ''], [3.0, '   ']], { charsPerSec: 26 });
+  assert.equal(blankTl.stanzas.length, 0);
+  assert.equal(blankTl.beats[0].stanza, -1);
+  assert.equal(evaluateStage(blankTl, 13.2, true).interactive, true);
+
+  // Adversarial: single stanza without blank breaks and late beat past 14.5s
+  const lateMobileTl = computeStoryCompletion([[0, 'Intro'], [16.0, 'Late line on mobile']], { charsPerSec: 26 });
+  assert.equal(lateMobileTl.stanzas.length, 1);
+  assert.equal(evaluateStage(lateMobileTl, 16.5, true).storyOpacity, 1);
+  assert.equal(evaluateStage(lateMobileTl, 16.5, true).messageOpacity, 0);
+  assert.equal(evaluateStage(lateMobileTl, lateMobileTl.mobileTextDoneAt, true).interactive, true);
+
+  // Adversarial: rapid consecutive stanza transition fades to 0 before next stanza starts
+  const fastGapTl = computeStoryCompletion([[1.0, 'A'], [1.05, ''], [1.12, 'B']], { charsPerSec: 26 });
+  assert.equal(fastGapTl.stanzas.length, 2);
+  assert.equal(evaluateStage(fastGapTl, 1.11, true).storyOpacity, 0);
+
+  // Custom shorter messageDoneAt stays smooth and finishes title reveal completely on desktop & mobile
+  const customMsgTl = computeStoryCompletion([[0, 'Hi']], { messageStartAt: 10.88, messageDoneAt: 11.88 });
+  assert.ok(customMsgTl.mobileMessageDoneAt - customMsgTl.mobileMessageStartAt <= 1.001);
+  const midCustomDesktop = evaluateStage(customMsgTl, 11.69, false);
+  assert.ok(midCustomDesktop.detailsOpacity > 0 && midCustomDesktop.detailsOpacity < 1);
+  assert.equal(evaluateStage(customMsgTl, customMsgTl.textDoneAt, false).titleProgress, 1);
+  assert.equal(evaluateStage(customMsgTl, customMsgTl.mobileTextDoneAt, true).titleProgress, 1);
 });
 
 test('Personalization sanity: no template leftovers or hardcoded upstream URLs', () => {
