@@ -7,6 +7,7 @@ const fsp = require('node:fs/promises');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const {
   parseIsoDate,
@@ -291,4 +292,17 @@ test('Personalization sanity: no template leftovers or hardcoded upstream URLs',
   assert.match(robotsSrc, /Allow:\s*\//);
   assert.doesNotMatch(robotsSrc, /Disallow:/);
   assert.match(headersSrc, /X-Robots-Tag:\s*noindex,\s*nofollow/i);
+
+  const sandbox = { window: {} };
+  vm.runInNewContext(configSrc, sandbox);
+  const cfg = sandbox.window.CARD_CONFIG;
+  assert.ok(cfg && cfg.story && Array.isArray(cfg.story.beats) && cfg.story.beats.length > 0);
+  for (let i = 1; i < cfg.story.beats.length; i++) {
+    assert.ok(
+      cfg.story.beats[i][0] >= cfg.story.beats[i - 1][0],
+      'story.beats must be chronologically ordered at index ' + i
+    );
+  }
+  assert.ok(cfg.letter && Array.isArray(cfg.letter.paragraphs) && cfg.letter.paragraphs.length > 0);
+  assert.doesNotMatch(cfg.letter.paragraphs.join(' '), /gần chạm mốc 1\.000 ngày/i);
 });

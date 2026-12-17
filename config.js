@@ -25,24 +25,25 @@ window.CARD_CONFIG = {
     timezoneOffsetMinutes: 420 // Giờ Việt Nam (UTC+7)
   },
 
-  // Phương án 1: Nhật ký mùa đông đồng bộ timeline animation 0s -> 13s
+  // Cột bên trái: lời nhắn ngắn đồng bộ nhịp mở quà -> dựng cây thông -> hiện lời chúc
   story: {
-    title: 'Nhật ký mùa đông',
+    title: 'Gửi em · Noel 2026',
     beats: [
-      [0, '04.04.2024 — ngày anh và em bắt đầu'],
-      [0, 'Thêm một mùa đông nữa bên nhau'],
+      [0, '04.04.2024 → Noel 2026'],
+      [0, 'Lại thêm một mùa lạnh nữa có em.'],
       [0, ''],
-      [0.03, 'Hộp quà nhỏ giữa đêm tuyết mở ra...'],
-      [0.85, 'Ánh sáng xanh băng khẽ xoay vòng'],
-      [2.01, 'Hàng vạn hạt tuyết tan vào màn đêm'],
-      [3.66, 'Rồi lặng lẽ hội tụ lại'],
-      [4.36, ''],
-      [4.72, 'Kết thành cây thông dành riêng cho em'],
-      [7.05, ''],
-      [7.50, 'Một dải băng lấp lánh quấn quanh tán tuyết'],
-      [9.62, 'Và một trái tim pha lê sáng trên đỉnh'],
-      [10.88, 'Chúc em một mùa Giáng sinh thật ấm áp'],
-      [12.45, 'Thương em nhiều — từ anh, Hù ❄']
+      [0.35, 'Không có tuyết thật ngoài kia,'],
+      [1.70, 'nên anh tự dựng tạm một cây ở đây.'],
+      [3.15, ''],
+      [3.35, 'Đợi xíu nhé...'],
+      [5.35, 'xong rồi đó.'],
+      [6.80, ''],
+      [7.15, 'Năm nay có lúc anh bận,'],
+      [8.30, 'có lúc cũng hơi vụng về,'],
+      [9.45, 'nhưng cảm ơn em vẫn ở cạnh anh.'],
+      [10.95, ''],
+      [11.20, 'Giáng sinh vui vẻ nhé, em.'],
+      [12.45, '— Anh, Hù ❄']
     ]
   },
 
@@ -51,11 +52,11 @@ window.CARD_CONFIG = {
     badge: 'Giáng sinh 2026',
     salutation: 'Gửi em,',
     paragraphs: [
-      'Vậy là anh và em lại đón thêm một mùa Giáng sinh nữa bên nhau rồi. Từ ngày 04/04/2024 đến hôm nay đã đi cùng nhau gần chạm mốc 1.000 ngày — thời gian trôi nhanh thật, nhưng cũng đủ dài để có em ở bên trở thành điều bình yên và quen thuộc nhất trong cuộc sống của anh.',
-      'Cảm ơn em vì suốt chặng đường vừa qua đã luôn dịu dàng, kiên nhẫn và ở cạnh anh qua đủ mọi ngày nắng lẫn ngày mưa. Đôi lúc anh vẫn còn vụng về hay bận rộn, nhưng chỉ cần thấy em cười là mọi mệt mỏi đều nhẹ đi hết.',
-      'Giáng sinh này anh làm tặng em một cây thông tuyết nhỏ ở đây — chẳng lớn lao gì, chỉ mong lúc mở ra em sẽ thấy thật ấm áp. Chúc em luôn khỏe mạnh, bình an, lúc nào cũng vui vẻ và tiếp tục nắm tay anh đi qua thật nhiều mùa Giáng sinh nữa nhé.'
+      'Vậy là từ 04/04/2024 tới giờ anh với em đã đi cùng nhau qua thêm một mùa Giáng sinh nữa rồi. Nghĩ lại thấy thời gian trôi nhanh thật — mới đó mà có em bên cạnh đã thành thói quen mỗi ngày của anh lúc nào không hay.',
+      'Cảm ơn em vì thời gian qua vẫn luôn chịu khó hiểu và nhường anh nhiều thứ. Anh biết có nhiều lúc mình hơi bận, hơi ít nói hoặc làm em bực mình, nhưng mấy chuyện nhỏ nhặt mỗi ngày có em vẫn là thứ làm anh thấy dễ chịu nhất.',
+      'Noel năm nay không có gì cầu kỳ, anh tự làm cái thiệp nhỏ này gửi em xem cho vui. Chúc em luôn khỏe, ăn ngon ngủ kỹ, bớt suy nghĩ lung tung cho đỡ mệt, và cứ ở cạnh anh lâu lâu như bây giờ nhé.'
     ],
-    closing: 'Giáng sinh an lành nhé, em. Thương em nhiều lắm! ❄',
+    closing: 'Giáng sinh vui vẻ nhé, em. Thương em nhiều ❄',
     signature: '— Anh, Hù',
     closeLabel: 'Gấp thư lại'
   },
