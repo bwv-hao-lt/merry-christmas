@@ -166,6 +166,7 @@
     color: rgba(217, 241, 255, 0.90);
     text-shadow: 0 0 12px rgba(56, 189, 248, 0.16);
   }
+  #lines div[hidden] { display: none }
   #lines div:not(:empty)::before {
     content: "·";
     position: absolute;
@@ -177,11 +178,11 @@
     color: #b7def7;
     font-style: italic;
   }
-  #lines div:last-child {
+  #lines div.is-caret {
     color: var(--ice-white);
     text-shadow: 0 0 14px rgba(138, 216, 255, 0.45);
   }
-  #story:not(.is-done) #lines div:last-child::after {
+  #story:not(.is-done) #lines div.is-caret::after {
     content: "";
     display: inline-block;
     vertical-align: -.15em;
@@ -483,13 +484,18 @@
   }
   @media (max-aspect-ratio: 1/1) {
     #story {
-      top: max(5%, env(safe-area-inset-top, 18px));
+      top: max(3.6%, env(safe-area-inset-top, 14px));
       left: 7%;
-      font-size: clamp(12.5px, 3.25vw, 17px);
+      font-size: clamp(13px, 3.45vw, 17px);
       width: 86%;
-      line-height: 1.62;
+      line-height: 1.56;
     }
-    #lines div { min-height: 1.62em }
+    #story-title {
+      padding-bottom: .32em;
+      margin-bottom: .5em;
+    }
+    #lines div { min-height: 1.56em }
+    #lines div:empty { min-height: 0.65em }
     #message {
       width: 92%;
       left: 50%;
@@ -738,18 +744,18 @@ const fallbackConfig = {
       [0, '04.04.2024 → Noel 2026'],
       [0, 'Lại thêm một mùa lạnh nữa có em.'],
       [0, ''],
-      [.35, 'Không có tuyết thật ngoài kia,'],
-      [1.70, 'nên anh tự dựng tạm một cây ở đây.'],
-      [3.15, ''],
-      [3.35, 'Đợi xíu nhé...'],
+      [.15, 'Không có tuyết thật ngoài kia,'],
+      [1.40, 'nên anh tự dựng tạm một cây ở đây.'],
+      [3.50, ''],
+      [3.65, 'Đợi xíu nhé...'],
       [5.35, 'xong rồi đó.'],
-      [6.80, ''],
+      [7.00, ''],
       [7.15, 'Năm nay có lúc anh bận,'],
-      [8.30, 'có lúc cũng hơi vụng về,'],
-      [9.45, 'nhưng cảm ơn em vẫn ở cạnh anh.'],
-      [10.95, ''],
-      [11.20, 'Giáng sinh vui vẻ nhé, em.'],
-      [12.45, '— Anh, Hù ❄']
+      [8.15, 'có lúc cũng hơi vụng về,'],
+      [9.20, 'nhưng cảm ơn em vẫn ở cạnh anh.'],
+      [11.30, ''],
+      [11.45, 'Giáng sinh vui vẻ nhé, em.'],
+      [12.60, '— Anh, Hù ❄']
     ]
   },
   letter: {
@@ -787,13 +793,25 @@ const storyTimeline = window.StoryTimeline
         const end = b.at > 0 && b.chars.length > 1 ? b.at + b.chars.length / STORY_RATE : b.at;
         if (end > lastEnd) lastEnd = end;
       }
+      const hasContent = normalized.some(b => b.text.trim() !== '');
       const storyDoneAt = normalized.length > 0 ? lastEnd + 0.2 : 0;
+      const mobileStoryHoldUntil = hasContent ? storyDoneAt + 1.15 : 0;
+      const mobileStoryFadeEnd = hasContent ? storyDoneAt + 1.70 : 0;
+      const mobileMessageStartAt = hasContent ? Math.max(10.88, mobileStoryFadeEnd - 0.08) : 10.88;
+      const mobileMessageDoneAt = mobileMessageStartAt + 2.26;
       return {
-        beats: normalized,
+        beats: normalized.map(b => ({ ...b, stanza: hasContent ? 0 : -1 })),
+        stanzas: hasContent ? [{ index: 0, startAt: 0, indices: normalized.map((_, idx) => idx) }] : [],
         charsPerSec: STORY_RATE,
         storyDoneAt,
+        messageStartAt: 10.88,
         messageDoneAt: MESSAGE_DONE_AT,
-        textDoneAt: Math.max(storyDoneAt, MESSAGE_DONE_AT)
+        textDoneAt: Math.max(storyDoneAt, MESSAGE_DONE_AT),
+        mobileStoryHoldUntil,
+        mobileStoryFadeEnd,
+        mobileMessageStartAt,
+        mobileMessageDoneAt,
+        mobileTextDoneAt: Math.max(MESSAGE_DONE_AT, mobileStoryFadeEnd, mobileMessageDoneAt)
       };
     })();
 const storyBeats = storyTimeline.beats;
@@ -869,9 +887,35 @@ function updateLoveCounter() {
 }
 
 function drawText(t) {
+  const isNarrow = narrow.matches;
+  const stage = window.StoryTimeline
+    ? window.StoryTimeline.evaluateStage(storyTimeline, t, isNarrow)
+    : (() => {
+        const msgStart = isNarrow ? storyTimeline.mobileMessageStartAt : storyTimeline.messageStartAt;
+        const msgDone = isNarrow ? storyTimeline.mobileMessageDoneAt : storyTimeline.messageDoneAt;
+        const titleProgress = Math.max(0, Math.min(1, (t - msgStart) / 1.58));
+        const messageOpacity = ease(msgStart, msgStart + 0.2, t);
+        const detailsOpacity = ease(msgStart + 1.4, msgDone, t);
+        const storyOpacity = isNarrow
+          ? (storyTimeline.stanzas.length ? ease(0, 0.45, t) * (1 - ease(storyTimeline.mobileStoryHoldUntil, storyTimeline.mobileStoryFadeEnd, t)) : 0)
+          : ease(0, 0.55, t);
+        return {
+          activeStanzaIndex: isNarrow ? 0 : null,
+          storyOpacity,
+          storyDone: t >= storyTimeline.storyDoneAt,
+          titleProgress,
+          messageOpacity,
+          detailsOpacity,
+          interactive: detailsOpacity > 0.5,
+          finished: t >= (isNarrow ? storyTimeline.mobileTextDoneAt : storyTimeline.textDoneAt)
+        };
+      })();
+
+  let reachedCount = 0;
   for (let i = 0; i < storyBeats.length; i++) {
     const beat = storyBeats[i];
     if (t < beat.at) break;
+    reachedCount = i + 1;
     const current = window.StoryTimeline
       ? window.StoryTimeline.sliceBeatText(beat, t, storyTimeline.charsPerSec)
       : (beat.at <= 0 || beat.chars.length === 0
@@ -880,20 +924,31 @@ function drawText(t) {
     const row = lines.children[i] || lines.appendChild(document.createElement('div'));
     if (row.textContent !== current) row.textContent = current;
   }
-  story.style.opacity = narrow.matches ? 1 - ease(3.75, 5.1, t) : ease(0, .55, t);
-  if (t >= storyTimeline.storyDoneAt) story.classList.add('is-done');
-  else story.classList.remove('is-done');
 
-  const progress = Math.max(0, Math.min(1, (t - 10.88) / 1.58));
-  message.style.opacity = ease(10.88, 11.08, t);
-  message.querySelector('h1').style.clipPath = 'inset(-20% ' + (100 - progress * 105) + '% -20% -5%)';
-  const detailsOpacity = ease(12.28, MESSAGE_DONE_AT, t);
-  details.style.opacity = detailsOpacity;
+  let lastVisibleIdx = -1;
+  for (let i = 0; i < lines.children.length; i++) {
+    const row = lines.children[i];
+    const beat = storyBeats[i];
+    const visible = i < reachedCount && (!isNarrow || (beat && beat.stanza === stage.activeStanzaIndex));
+    if (row.hidden !== !visible) row.hidden = !visible;
+    if (visible) lastVisibleIdx = i;
+  }
+  for (let i = 0; i < lines.children.length; i++) {
+    lines.children[i].classList.toggle('is-caret', i === lastVisibleIdx);
+  }
 
-  const interactive = detailsOpacity > 0.5;
-  message.classList.toggle('is-interactive', interactive);
-  message.inert = !interactive;
-  navLetter.classList.toggle('is-ready', interactive);
+  story.style.opacity = stage.storyOpacity;
+  story.classList.toggle('is-done', stage.storyDone);
+
+  message.style.opacity = stage.messageOpacity;
+  message.querySelector('h1').style.clipPath = 'inset(-20% ' + (100 - stage.titleProgress * 105) + '% -20% -5%)';
+  details.style.opacity = stage.detailsOpacity;
+
+  message.classList.toggle('is-interactive', stage.interactive);
+  message.inert = !stage.interactive;
+  navLetter.classList.toggle('is-ready', stage.interactive);
+
+  return stage.finished;
 }
 
 function resize() {
@@ -1416,8 +1471,7 @@ function animate(now) {
     drawHeart(t);
     gift(t);
     if (!textFinished) {
-      drawText(t);
-      textFinished = t >= storyTimeline.textDoneAt;
+      textFinished = drawText(t);
     }
   }
   requestAnimationFrame(animate);
@@ -1434,10 +1488,15 @@ resize();
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(resize);
 }
-window.addEventListener('resize', () => {
+function onViewportChange() {
   resize();
-  if (phase === 'playing') drawText((performance.now() - started) / 1000);
-});
+  if (phase === 'playing') {
+    textFinished = drawText((performance.now() - started) / 1000);
+  }
+}
+window.addEventListener('resize', onViewportChange);
+if (narrow.addEventListener) narrow.addEventListener('change', onViewportChange);
+else if (narrow.addListener) narrow.addListener(onViewportChange);
 requestAnimationFrame(animate);
 </script>
 </body>
