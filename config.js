@@ -35,15 +35,15 @@ window.CARD_CONFIG = {
       [0.15, 'Không có tuyết thật ngoài kia,'],
       [1.40, 'nên anh tự dựng tạm một cây ở đây.'],
       [3.50, ''],
-      [3.65, 'Đợi xíu nhé...'],
+      [3.65, 'Đợi xíu...'],
       [5.35, 'xong rồi đó.'],
       [7.00, ''],
       [7.15, 'Năm nay có lúc anh bận,'],
       [8.15, 'có lúc cũng hơi vụng về,'],
       [9.20, 'nhưng cảm ơn em vẫn ở cạnh anh.'],
       [11.30, ''],
-      [11.45, 'Giáng sinh vui vẻ nhé, em.'],
-      [12.60, '— Anh, Hù ❄']
+      [11.45, 'Giáng sinh vui vẻ nhenn'],
+      [12.60, '— Hù ❄']
     ]
   },
 
@@ -52,12 +52,12 @@ window.CARD_CONFIG = {
     badge: 'Giáng sinh 2026',
     salutation: 'Gửi em,',
     paragraphs: [
-      'Vậy là từ 04/04/2024 tới giờ anh với em đã đi cùng nhau qua thêm một mùa Giáng sinh nữa rồi. Nghĩ lại thấy thời gian trôi nhanh thật — mới đó mà có em bên cạnh đã thành thói quen mỗi ngày của anh lúc nào không hay.',
+      'Vậy là từ 04/04/2024 tới giờ anh với em đã đi cùng nhau qua thêm một mùa Giáng sinh nữa rồi. Nghĩ lại thấy thời gian qua nhanh thật — mới đó mà hai đứa đã có cả đống kỷ niệm vui buồn cùng nhau rồi.',
       'Cảm ơn em vì thời gian qua vẫn luôn chịu khó hiểu và nhường anh nhiều thứ. Anh biết có nhiều lúc mình hơi bận, hơi ít nói hoặc làm em bực mình, nhưng mấy chuyện nhỏ nhặt mỗi ngày có em vẫn là thứ làm anh thấy dễ chịu nhất.',
       'Noel năm nay không có gì cầu kỳ, anh tự làm cái thiệp nhỏ này gửi em xem cho vui. Chúc em luôn khỏe, ăn ngon ngủ kỹ, bớt suy nghĩ lung tung cho đỡ mệt, và cứ ở cạnh anh lâu lâu như bây giờ nhé.'
     ],
-    closing: 'Giáng sinh vui vẻ nhé, em. Thương em nhiều ❄',
-    signature: '— Anh, Hù',
+    closing: 'Giáng sinh vui vẻ nha, em. Thương em nhiều ❄',
+    signature: '— Hù',
     closeLabel: 'Gấp thư lại'
   },
 
